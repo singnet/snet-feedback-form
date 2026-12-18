@@ -53,7 +53,10 @@ export function renderForm<RenderedElement>(
         key === "email"
           ? !controller.validEmail &&
             (controller.invalid || !!controller.fields.email)
-          : controller.invalid && !controller.fields[key].trim();
+          : controller.invalid &&
+            (key === "feedback"
+              ? !controller.hasMessageLetter
+              : !controller.fields[key].trim());
       const props: Record<string, unknown> = {
         class: cls(tag),
         name: key,
@@ -155,7 +158,7 @@ export function renderForm<RenderedElement>(
           {
             type: "submit",
             class: cls("submit"),
-            disabled: !!controller.blocked,
+            disabled: !controller.canSubmit,
           },
           text(controller.busy ? labels.submitting : labels.submit),
         ),

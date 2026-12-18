@@ -558,7 +558,7 @@ aside p .demo-icon {
   gap: 10px;
 }
 #live,
-#publisher-notice {
+#live-api-notice {
   background: #fff4dc;
   color: #874809;
   border-radius: 7px;
