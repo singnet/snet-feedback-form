@@ -1,5 +1,5 @@
 {
-  "name": "@singnet/feedback-form",
+  "name": "snet-feedback-form",
   "version": "0.1.0",
   "type": "module",
   "files": [
@@ -72,6 +72,22 @@
     "react-dom": "^19.0.0",
     "typescript": "~5.9.3",
     "vite": "^6.4.6",
-    "vue": "^3.5.48"
-  }
+    "vue": "^3.5.0"
+  },
+  "description": "An embeddable feedback form for React and Vue, with optional file attachments and AWS WAF CAPTCHA. The package ships ESM, TypeScript declarations, and a stylesheet.",
+  "main": "index.js",
+  "directories": {
+    "example": "examples",
+    "test": "tests"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/singnet/snet-feedback-form.git"
+  },
+  "author": "",
+  "license": "Apache-2.0",
+  "bugs": {
+    "url": "https://github.com/singnet/snet-feedback-form/issues"
+  },
+  "homepage": "https://github.com/singnet/snet-feedback-form#readme"
 }
