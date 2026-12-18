@@ -1,4 +1,4 @@
-# @snet/feedback-form
+# @singnet/feedback-form
 
 An embeddable feedback form for React and Vue, with optional file attachments and AWS WAF CAPTCHA. The package ships ESM, TypeScript declarations, and a stylesheet.
 
@@ -24,8 +24,8 @@ The React adapter supports React 18 and 19. The Vue adapter supports Vue 3.5 and
 Render the form in an existing component, such as `App.tsx`.
 
 ```tsx
-import { FeedbackForm } from "@snet/feedback-form/react";
-import "@snet/feedback-form/styles.css";
+import { FeedbackForm } from "@singnet/feedback-form/react";
+import "@singnet/feedback-form/styles.css";
 
 export default function App() {
   return <FeedbackForm endpoint="/user/message" source="MY_REACT_APP" />;
@@ -38,8 +38,8 @@ Render the form in a single-file component, such as `App.vue`.
 
 ```vue
 <script setup lang="ts">
-import { FeedbackForm } from "@snet/feedback-form/vue";
-import "@snet/feedback-form/styles.css";
+import { FeedbackForm } from "@singnet/feedback-form/vue";
+import "@singnet/feedback-form/styles.css";
 </script>
 
 <template>
@@ -85,12 +85,12 @@ export const FEEDBACK_CATEGORIES = [
 - React uses `<FeedbackForm endpoint="/user/message" source="APP" categories={FEEDBACK_CATEGORIES} />`.
 - Vue uses `<FeedbackForm endpoint="/user/message" source="APP" :categories="FEEDBACK_CATEGORIES" />`.
 
-Use unique, nonempty values supported by your API. The built-in transport sends the value as `message_type`. A custom transport receives it as `data.category`. Built-in string keys use the form labels. Other strings are displayed as supplied. To extend the defaults, import `FEEDBACK_CATEGORIES` from `@snet/feedback-form/core` and spread it into your list.
+Use unique, nonempty values supported by your API. The built-in transport sends the value as `message_type`. A custom transport receives it as `data.category`. Built-in string keys use the form labels. Other strings are displayed as supplied. To extend the defaults, import `FEEDBACK_CATEGORIES` from `@singnet/feedback-form/core` and spread it into your list.
 
 ### Optional integrations
 
-- **Attachments.** Pass `attachments.uploader` or use `createS3Uploader` from `@snet/feedback-form/upload/s3`. Set `accept`, `maxFiles`, `maxFileSize`, and `maxTotalSize` as needed. Size limits are in bytes. Immediate uploads require a valid email. Set `uploadOn: "submit"` to defer uploads until submission.
-- **CAPTCHA.** Pass `captcha` or create an AWS WAF adapter with `createAwsWafCaptcha({ apiKey, jsApiUrl })` from `@snet/feedback-form/captcha/aws-waf`. Opening a floating or modal form starts loading the AWS SDK and requesting a background token. Inline forms start on client mount. The interactive challenge appears on submission. The configured AWS WAF key must allow the application's domain. See the [integration example](examples/config.ts) for both adapters. Create the integration configuration once per mounted form and keep server secrets on the server.
+- **Attachments.** Pass `attachments.uploader` or use `createS3Uploader` from `@singnet/feedback-form/upload/s3`. Set `accept`, `maxFiles`, `maxFileSize`, and `maxTotalSize` as needed. Size limits are in bytes. Immediate uploads require a valid email. Set `uploadOn: "submit"` to defer uploads until submission.
+- **CAPTCHA.** Pass `captcha` or create an AWS WAF adapter with `createAwsWafCaptcha({ apiKey, jsApiUrl })` from `@singnet/feedback-form/captcha/aws-waf`. Opening a floating or modal form starts loading the AWS SDK and requesting a background token. Inline forms start on client mount. The interactive challenge appears on submission. The configured AWS WAF key must allow the application's domain. See the [integration example](examples/config.ts) for both adapters. Create the integration configuration once per mounted form and keep server secrets on the server.
 - **Custom backend.** Supply `transport(data, { fetch, signal })` in place of `endpoint` and `source`. Use the supplied `fetch` and pass through `signal` so CAPTCHA and cancellation work. Reject the promise if submission fails.
 
 ## Development

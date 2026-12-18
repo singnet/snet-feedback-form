@@ -1,6 +1,6 @@
-import type { FeedbackConfig } from "@snet/feedback-form/core";
-import { createAwsWafCaptcha } from "@snet/feedback-form/captcha/aws-waf";
-import { createS3Uploader } from "@snet/feedback-form/upload/s3";
+import type { FeedbackConfig } from "@singnet/feedback-form/core";
+import { createAwsWafCaptcha } from "@singnet/feedback-form/captcha/aws-waf";
+import { createS3Uploader } from "@singnet/feedback-form/upload/s3";
 
 const MAX_ATTACHMENT_FILE_SIZE_BYTES = 5 * 1_024 ** 2;
 
