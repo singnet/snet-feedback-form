@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 58" fill="currentColor">
+  <path id="branch" d="M29 1a9.5 9.5 0 1 1 0 19 9 9 0 0 0 0 18 9.5 9.5 0 1 1-9.5 9.5 9 9 0 0 0-9-9 9.5 9.5 0 0 1 0-19 9 9 0 0 0 9-9A9.5 9.5 0 0 1 29 1Z"/>
+  <use href="#branch" transform="translate(84 0) scale(-1 1)"/>
+  <circle cx="42" cy="29" r="9"/>
+</svg>

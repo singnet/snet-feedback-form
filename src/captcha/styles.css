@@ -1,0 +1,37 @@
+dialog.snet-feedback__captcha {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  width: 332px;
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+  border: 0;
+  border-radius: var(--snet-feedback-radius, 12px);
+  color-scheme: light;
+  background: #fff;
+  color: #0d1012;
+  box-shadow: 0 12px 48px #0003;
+  font: 14px/1.4 var(--snet-feedback-font-family, system-ui, sans-serif);
+  text-align: start;
+}
+
+.snet-feedback__captcha-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+
+.snet-feedback__captcha-puzzle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  width: 100%;
+}

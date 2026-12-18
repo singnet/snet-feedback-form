@@ -1,0 +1,108 @@
+.snet-feedback .snet-feedback__upload {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  cursor: pointer;
+  text-align: center;
+  padding: 16px 12px;
+  border: 1.5px dashed
+    var(
+      --snet-feedback-dropzone-border,
+      color-mix(in srgb, var(--accent) 48%, transparent)
+    );
+  background: var(
+    --snet-feedback-dropzone-background,
+    color-mix(in srgb, var(--accent) 4%, transparent)
+  );
+  border-radius: var(--snet-feedback-input-radius, 10px);
+  overflow-wrap: anywhere;
+}
+.snet-feedback__upload:not([aria-disabled="true"]):is(
+    :hover,
+    :focus-within,
+    [data-dragging="true"]
+  ) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.snet-feedback__upload:focus-within {
+  outline: var(--snet-feedback-focus-ring-width) solid var(--accent);
+  outline-offset: var(--snet-feedback-focus-ring-offset);
+}
+.snet-feedback__upload[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.6;
+}
+.snet-feedback .snet-feedback__upload input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  cursor: inherit;
+  padding: 0;
+}
+.snet-feedback__upload-icon {
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: color-mix(
+    in srgb,
+    var(--accent) var(--snet-feedback-accent-tint),
+    transparent
+  );
+}
+.snet-feedback__upload-prompt strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+.snet-feedback__upload small,
+.snet-feedback__file small {
+  font-size: 0.83em;
+  color: var(
+    --snet-feedback-text-secondary,
+    color-mix(in srgb, currentColor 72%, transparent)
+  );
+}
+.snet-feedback__file {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.92em;
+  padding: 8px 10px;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  border-radius: var(
+    --snet-feedback-input-radius,
+    var(--snet-feedback-default-input-radius)
+  );
+}
+.snet-feedback__file-info {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  overflow-wrap: anywhere;
+}
+.snet-feedback__file-info span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.snet-feedback__file[data-state="error"] small {
+  color: inherit;
+}
+.snet-feedback__file button {
+  font-size: 0.92em;
+  font-weight: 550;
+}
+.snet-feedback__file button:hover {
+  text-decoration: underline;
+}
+.snet-feedback__file .snet-feedback__retry {
+  color: var(--accent);
+}

@@ -1,0 +1,91 @@
+.snet-feedback button.snet-feedback__floating {
+  --diameter: var(
+    --snet-feedback-trigger-size,
+    var(--snet-feedback-default-trigger-size)
+  );
+  display: grid;
+  place-items: center;
+  width: var(--diameter);
+  height: var(--diameter);
+  padding: 0;
+  border: var(--snet-feedback-trigger-border, none);
+  border-radius: var(--snet-feedback-trigger-radius, 50%);
+  background: var(
+    --snet-feedback-trigger-background,
+    var(--snet-feedback-default-trigger-background)
+  );
+  color: var(--snet-feedback-trigger-color, #000);
+  box-shadow: var(--snet-feedback-trigger-shadow, 0 4px 14px #12172826);
+  overflow: hidden;
+}
+.snet-feedback__floating .snet-feedback__feedback-icon,
+.snet-feedback__floating.snet-feedback__trigger img {
+  display: block;
+  width: var(
+    --snet-feedback-trigger-icon-size,
+    var(--snet-feedback-default-trigger-icon-size)
+  );
+  height: var(
+    --snet-feedback-trigger-icon-size,
+    var(--snet-feedback-default-trigger-icon-size)
+  );
+  object-fit: contain;
+}
+.snet-feedback__feedback-icon {
+  font-size: 0;
+  background: currentColor;
+  mask: var(--snet-feedback-trigger-icon) center/contain no-repeat;
+}
+.snet-feedback button.snet-feedback__floating:hover:not(:disabled) {
+  background: var(
+    --snet-feedback-trigger-hover,
+    var(
+      --snet-feedback-trigger-background,
+      var(--snet-feedback-default-trigger-background)
+    )
+  );
+}
+.snet-feedback__floating:focus-visible {
+  outline: var(--snet-feedback-focus-ring-width) solid var(--accent);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .snet-feedback__floating {
+    transition: transform 0.16s ease;
+  }
+  .snet-feedback__floating:hover:not(:disabled) {
+    transform: scale(1.05);
+  }
+}
+
+/* Keep the launcher at the bottom edge even when a longer notice wraps. */
+.snet-feedback[data-variant="floating"][data-open="false"] {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-end;
+  gap: 12px;
+  max-width: calc(
+    100% - 2 *
+      var(--snet-feedback-offset-x, var(--snet-feedback-default-offset))
+  );
+}
+.snet-feedback[data-variant="floating"][data-open="false"][data-position="bottom-left"] {
+  flex-direction: row;
+}
+.snet-feedback__floating {
+  flex: none;
+}
+.snet-feedback[data-variant="floating"][data-open="false"]
+  .snet-feedback__success {
+  margin: 0;
+  width: fit-content;
+  max-width: 20rem;
+  min-width: 0;
+  min-height: var(
+    --snet-feedback-trigger-size,
+    var(--snet-feedback-default-trigger-size)
+  );
+  align-items: center;
+  padding: 10px 16px;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,246 @@
+@import "./captcha/styles.css";
+@import "./components/Dropdown/styles.css";
+@import "./components/FileDropZone/styles.css";
+@import "./components/ScrollArea/styles.css";
+
+@import "./components/FloatingButton/styles.css";
+:where(.snet-feedback, button.snet-feedback__close) {
+  --snet-feedback-default-primary: #3654d4;
+  --snet-feedback-focus-ring-width: 2px;
+  --snet-feedback-focus-ring-offset: 2px;
+  --snet-feedback-neutral-hover-tint: 8%;
+  --snet-feedback-utility-icon-size: 20px;
+}
+
+.snet-feedback {
+  --snet-feedback-accent-tint: 12%;
+  --snet-feedback-default-input-background: Canvas;
+  --snet-feedback-default-input-radius: 8px;
+  --snet-feedback-default-offset: 24px;
+  --snet-feedback-default-trigger-background: #fff;
+  --snet-feedback-default-trigger-size: 55px;
+  --snet-feedback-default-trigger-icon-size: 80%;
+  --snet-feedback-viewport-clearance: 48px;
+  --snet-feedback-trigger-icon: url("./assets/feedback.svg");
+  color-scheme: light dark;
+  font: 1rem/1.45 var(--snet-feedback-font-family, system-ui, sans-serif);
+  color: var(--snet-feedback-text, CanvasText);
+  --accent: var(--snet-feedback-primary, var(--snet-feedback-default-primary));
+}
+
+.snet-feedback[data-theme="light"] {
+  color-scheme: light;
+}
+
+.snet-feedback[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+.snet-feedback * {
+  box-sizing: border-box;
+}
+
+.snet-feedback:not([data-variant="inline"]) {
+  position: fixed;
+  bottom: var(--snet-feedback-offset-y, var(--snet-feedback-default-offset));
+  right: var(--snet-feedback-offset-x, var(--snet-feedback-default-offset));
+  z-index: var(--snet-feedback-z-index, 1000);
+}
+
+.snet-feedback:not([data-variant="inline"])[data-position="bottom-left"] {
+  right: auto;
+  left: var(--snet-feedback-offset-x, var(--snet-feedback-default-offset));
+}
+
+.snet-feedback__dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.snet-feedback__dialog::backdrop,
+.snet-feedback__captcha::backdrop {
+  background: #12183480;
+}
+
+.snet-feedback__panel,
+.snet-feedback__success {
+  background: var(--snet-feedback-background, Canvas);
+  width: min(
+    var(--snet-feedback-width, 380px),
+    calc(100vw - var(--snet-feedback-viewport-clearance))
+  );
+  max-width: 100%;
+  max-height: calc(100dvh - var(--snet-feedback-viewport-clearance));
+  padding: 22px;
+  border-radius: var(--snet-feedback-radius, 16px);
+  box-shadow: var(--snet-feedback-shadow, 0 8px 40px #10172a29);
+  display: grid;
+  gap: 16px;
+}
+
+.snet-feedback__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  flex-wrap: nowrap;
+}
+
+.snet-feedback__title {
+  font: inherit;
+  font-weight: 650;
+  font-size: 1.25rem;
+  margin: 0;
+}
+
+.snet-feedback fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.snet-feedback__field {
+  display: grid;
+  gap: 5px;
+  font-size: 0.9rem;
+  min-width: 0;
+}
+
+.snet-feedback small {
+  color: var(--snet-feedback-text-secondary, GrayText);
+}
+
+.snet-feedback input:not([type="file"]),
+.snet-feedback textarea,
+.snet-feedback select {
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--snet-feedback-border, #9098ab);
+  padding: 9px;
+  color: inherit;
+  background: var(
+    --snet-feedback-input-background,
+    var(--snet-feedback-default-input-background)
+  );
+  border-radius: var(
+    --snet-feedback-input-radius,
+    var(--snet-feedback-default-input-radius)
+  );
+  min-height: var(--snet-feedback-input-height, 42px);
+}
+
+.snet-feedback textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.snet-feedback button {
+  font: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  color: inherit;
+  padding: 6px;
+}
+
+.snet-feedback
+  button:is(
+    .snet-feedback__trigger:where(:not(.snet-feedback__floating)),
+    .snet-feedback__submit
+  ) {
+  background: var(--accent);
+  color: white;
+  padding: 11px 20px;
+  border-radius: var(--snet-feedback-button-radius, 24px);
+}
+
+.snet-feedback
+  button:is(
+    .snet-feedback__trigger:where(:not(.snet-feedback__floating)),
+    .snet-feedback__submit
+  ):hover {
+  background: var(--snet-feedback-primary-hover, #283fa8);
+}
+
+.snet-feedback button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.snet-feedback__error,
+.snet-feedback__file[data-state="error"] {
+  color: var(--snet-feedback-error, #d44747);
+}
+
+.snet-feedback__error:empty {
+  display: none;
+}
+
+.snet-feedback__success {
+  overflow: auto;
+  color: var(--snet-feedback-success, #218655);
+}
+
+.snet-feedback__trigger img {
+  width: 32px;
+  display: block;
+}
+.snet-feedback__dropdown::after {
+  background: currentColor;
+  mask: url("./assets/chevron-down.svg") center/contain no-repeat;
+}
+.snet-feedback__select option::checkmark {
+  mask: url("./assets/check.svg") center/contain no-repeat;
+}
+.snet-feedback__upload-icon::before {
+  content: "";
+  width: var(--snet-feedback-utility-icon-size);
+  height: var(--snet-feedback-utility-icon-size);
+  background: currentColor;
+  mask: url("./assets/upload.svg") center/contain no-repeat;
+}
+button.snet-feedback__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  margin-inline-start: auto;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  cursor: pointer;
+  font-size: 0;
+}
+button.snet-feedback__close::before {
+  content: "";
+  width: var(--snet-feedback-utility-icon-size);
+  height: var(--snet-feedback-utility-icon-size);
+  background: currentColor;
+  mask: url("./assets/close.svg") center/contain no-repeat;
+}
+button.snet-feedback__close:hover:not(:disabled) {
+  background: color-mix(
+    in srgb,
+    currentColor var(--snet-feedback-neutral-hover-tint),
+    transparent
+  );
+}
+button.snet-feedback__close:focus-visible {
+  outline: var(--snet-feedback-focus-ring-width) solid
+    var(--snet-feedback-primary, var(--snet-feedback-default-primary));
+  outline-offset: var(--snet-feedback-focus-ring-offset);
+}

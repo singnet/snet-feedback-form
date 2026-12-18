@@ -1,0 +1,51 @@
+.snet-feedback__panel {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+.snet-feedback__scroll {
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  --snet-feedback-scroll-gutter: 5px;
+  --snet-feedback-scroll-right-gutter: 14px;
+  margin: calc(-1 * var(--snet-feedback-scroll-gutter))
+    calc(-1 * var(--snet-feedback-scroll-right-gutter))
+    calc(-1 * var(--snet-feedback-scroll-gutter))
+    calc(-1 * var(--snet-feedback-scroll-gutter));
+  padding: var(--snet-feedback-scroll-gutter)
+    var(--snet-feedback-scroll-right-gutter) var(--snet-feedback-scroll-gutter)
+    var(--snet-feedback-scroll-gutter);
+  scroll-padding-block: 10px;
+}
+.snet-feedback__scroll,
+.snet-feedback__textarea,
+.snet-feedback__panel {
+  --thumb: var(
+    --snet-feedback-scrollbar,
+    color-mix(in srgb, currentColor 28%, transparent)
+  );
+  scrollbar-width: thin;
+  scrollbar-color: var(--thumb) transparent;
+}
+.snet-feedback__scroll:hover {
+  --thumb: var(
+    --snet-feedback-scrollbar-hover,
+    color-mix(in srgb, currentColor 46%, transparent)
+  );
+}
+.snet-feedback__footer {
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+@media (max-height: 360px) {
+  .snet-feedback__panel {
+    overflow: auto;
+    grid-template-rows: auto auto auto;
+  }
+  .snet-feedback__scroll {
+    overflow: visible;
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "name": "@snet/feedback-form",
+  "version": "0.1.0",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js",
+      "default": "./dist/core.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js",
+      "default": "./dist/react.js"
+    },
+    "./vue": {
+      "types": "./dist/vue.d.ts",
+      "import": "./dist/vue.js",
+      "default": "./dist/vue.js"
+    },
+    "./captcha/aws-waf": {
+      "types": "./dist/captcha/aws-waf.d.ts",
+      "import": "./dist/captcha/aws-waf.js",
+      "default": "./dist/captcha/aws-waf.js"
+    },
+    "./upload/s3": {
+      "types": "./dist/upload/s3.d.ts",
+      "import": "./dist/upload/s3.js",
+      "default": "./dist/upload/s3.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "typesVersions": {
+    "*": {
+      "*": [
+        "dist/*"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "tsc && node build-styles.mjs",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test tests/*.mjs",
+    "demo": "vite demo --host 127.0.0.1",
+    "demo:build": "vite build demo --outDir build"
+  },
+  "peerDependencies": {
+    "react": "^18 || ^19",
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^26.1.0",
+    "prettier": "^3.5.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "~5.9.3",
+    "vite": "^6.4.6",
+    "vue": "^3.5.0"
+  }
+}

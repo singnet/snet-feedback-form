@@ -1,0 +1,94 @@
+.snet-feedback__dropdown {
+  display: grid;
+  position: relative;
+  min-width: 0;
+}
+.snet-feedback__dropdown::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset-inline-end: 16px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  opacity: 0.75;
+}
+.snet-feedback .snet-feedback__dropdown select.snet-feedback__select {
+  appearance: none;
+  cursor: pointer;
+  padding-inline-end: 38px;
+  text-overflow: ellipsis;
+}
+.snet-feedback__dropdown select:not(:disabled):hover {
+  border-color: var(--accent);
+}
+.snet-feedback__dropdown select:focus-visible {
+  outline: var(--snet-feedback-focus-ring-width) solid var(--accent);
+  outline-offset: var(--snet-feedback-focus-ring-offset);
+}
+.snet-feedback__dropdown:has(select:open)::after {
+  transform: translateY(-50%) rotate(180deg);
+}
+@supports (appearance: base-select) {
+  .snet-feedback .snet-feedback__dropdown select.snet-feedback__select,
+  .snet-feedback__select::picker(select) {
+    appearance: base-select;
+  }
+  .snet-feedback__select::picker-icon {
+    display: none;
+  }
+  .snet-feedback__select::picker(select) {
+    position-try-order: normal;
+    margin-block: 5px;
+    padding: 5px;
+    background: var(
+      --snet-feedback-input-background,
+      var(--snet-feedback-default-input-background)
+    );
+    color: inherit;
+    border: 1px solid var(--snet-feedback-border, #cbd3df);
+    border-radius: var(
+      --snet-feedback-input-radius,
+      var(--snet-feedback-default-input-radius)
+    );
+    box-shadow: 0 6px 20px #1119321a;
+    font: inherit;
+    scrollbar-width: thin;
+  }
+  .snet-feedback__select option {
+    display: flex;
+    align-items: center;
+    padding: 9px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    gap: 8px;
+  }
+  .snet-feedback__select option:checked {
+    background: color-mix(
+      in srgb,
+      var(--accent) var(--snet-feedback-accent-tint),
+      transparent
+    );
+    font-weight: 550;
+  }
+  .snet-feedback__select option:hover {
+    background: color-mix(
+      in srgb,
+      currentColor var(--snet-feedback-neutral-hover-tint),
+      transparent
+    );
+  }
+  .snet-feedback__select option:focus-visible {
+    outline: var(--snet-feedback-focus-ring-width) solid var(--accent);
+    outline-offset: calc(-1 * var(--snet-feedback-focus-ring-offset));
+  }
+  .snet-feedback__select option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+    content: "";
+    width: 17px;
+    height: 17px;
+    background: var(--accent);
+  }
+}
