@@ -90,7 +90,7 @@ Use unique, nonempty values supported by your API. The built-in transport sends 
 ### Optional integrations
 
 - **Attachments.** Pass `attachments.uploader` or use `createS3Uploader` from `@snet/feedback-form/upload/s3`. Set `accept`, `maxFiles`, `maxFileSize`, and `maxTotalSize` as needed. Size limits are in bytes. Immediate uploads require a valid email. Set `uploadOn: "submit"` to defer uploads until submission.
-- **CAPTCHA.** Pass `captcha` or create an AWS WAF adapter with `createAwsWafCaptcha({ apiKey, jsApiUrl })` from `@snet/feedback-form/captcha/aws-waf`. Opening a floating or modal form starts loading the AWS SDK and requesting a background token. Inline forms start on client mount. The interactive challenge appears on submission. The configured AWS WAF key must allow the application's domain. See the [Publisher integration example](examples/config.ts) for both adapters. Create the integration configuration once per mounted form and keep server secrets on the server.
+- **CAPTCHA.** Pass `captcha` or create an AWS WAF adapter with `createAwsWafCaptcha({ apiKey, jsApiUrl })` from `@snet/feedback-form/captcha/aws-waf`. Opening a floating or modal form starts loading the AWS SDK and requesting a background token. Inline forms start on client mount. The interactive challenge appears on submission. The configured AWS WAF key must allow the application's domain. See the [integration example](examples/config.ts) for both adapters. Create the integration configuration once per mounted form and keep server secrets on the server.
 - **Custom backend.** Supply `transport(data, { fetch, signal })` in place of `endpoint` and `source`. Use the supplied `fetch` and pass through `signal` so CAPTCHA and cancellation work. Reject the promise if submission fails.
 
 ## Development
@@ -112,6 +112,18 @@ npm run demo
 - `npm run demo:build` writes the static demo to `demo/build/`.
 - `npm pack` builds the library and creates the installable archive.
 
-### Optional Publisher demo
+### Optional Live API demo
 
-The dev server can use the sibling `../snet-publisher-dapp/.env` file or the file specified by the `PUBLISHER_ENV_FILE` environment variable. See [the demo configuration](demo/vite.config.ts) for the required variable names. Start the dev server and select **Publisher** to use the configured services. This mode uploads real files on selection and requires the API and AWS WAF configuration to allow the demo origin. The static demo uses Mock mode because it has no local Publisher configuration service.
+The [environment template](demo/.env.example) contains the settings for the **Live API** backend. From the repository root, copy it to `demo/.env`.
+
+```sh
+cp demo/.env.example demo/.env
+```
+
+In PowerShell, use `Copy-Item demo/.env.example demo/.env`. Set `DEMO_FEEDBACK_ENDPOINT` and `DEMO_FEEDBACK_SOURCE` to send feedback. Attachments and CAPTCHA are optional and turn on independently when all fields in their group are set.
+
+- `DEMO_FEEDBACK_ENDPOINT` is the full HTTPS message URL, including its path. `DEMO_FEEDBACK_SOURCE` is the source identifier your API expects.
+- **Optional attachments.** `DEMO_FILES_BASE_URL` is the HTTPS file service base URL. `DEMO_ATTACHMENTS_FOLDER` is the folder used for upload keys. `DEMO_FILES_AUTH_TOKEN` is the complete `Authorization` header value expected by the file service, including a scheme such as `Bearer` if required. The Vite server reads it from the local file and uses it to request signed upload URLs.
+- **Optional CAPTCHA.** `DEMO_CAPTCHA_API_KEY` and `DEMO_CAPTCHA_SCRIPT_URL` are the AWS WAF client integration key and HTTPS script URL. Configure the key and your services to allow the demo origin printed by Vite.
+
+Run `npm run demo` and select **Live API**. This mode sends feedback to the configured endpoint. Use the switches to turn configured integrations on or off. When enabled, attachments upload on selection and CAPTCHA runs before submission. Vite reads the file again each time you enter Live API mode, so you can switch to Mock and back after editing it. The static demo uses Mock mode because it has no local Live API configuration service.

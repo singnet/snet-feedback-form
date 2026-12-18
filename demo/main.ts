@@ -1,10 +1,10 @@
 import {
   DEMO_ATTACHMENT_TYPES,
-  loadPublisher,
+  loadLiveApi,
   MAX_DEMO_FILE_SIZE_BYTES,
-  publisherConfig,
-  type PublisherSettings,
-} from "./publisher";
+  liveApiConfig,
+  type LiveApiSettings,
+} from "./live-api";
 import "@fontsource-variable/inter";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
@@ -14,7 +14,7 @@ import { FeedbackForm as VueForm } from "../src/vue";
 import type { FeedbackConfig, CaptchaAdapter } from "../src/core";
 import { CAPTCHA_ERROR_NAME } from "../src/captcha/error";
 
-const PUBLISHER_BACKEND = "publisher";
+const LIVE_API_BACKEND = "live-api";
 const UPLOAD_ERROR_MODE = "upload";
 const SLOW_RESPONSE_MODE = "slow";
 const ERROR_RESPONSE_MODE = "error";
@@ -24,9 +24,9 @@ const DEMO_CAPTCHA_URL = "demo://verification";
 const CAPTCHA_CANCELLED_MESSAGE = "Cancelled";
 const UPLOAD_FAILED_MESSAGE = "Simulated upload failure";
 const REQUEST_FAILED_MESSAGE = "Simulated failure";
-const PUBLISHER_LOADING_MESSAGE = "Loading Publisher settings…";
-const PUBLISHER_UNAVAILABLE_MESSAGE =
-  "Configuration unavailable. Check the Publisher .env file and run npm run demo. Select Mock and switch back to retry.";
+const LIVE_API_LOADING_MESSAGE = "Loading Live API settings…";
+const LIVE_API_UNAVAILABLE_MESSAGE =
+  "Live API configuration unavailable. Check demo/.env and start the demo with npm run demo. Select Mock and switch back to retry.";
 const MOCK_UPLOAD_DELAY_MS = 650;
 const SLOW_RESPONSE_DELAY_MS = 4_000;
 const MOCK_RESPONSE_DELAY_MS = 550;
@@ -119,20 +119,22 @@ function mockCaptcha(): CaptchaAdapter {
   };
 }
 
-let publisher: PublisherSettings | undefined;
-let publisherLoading = false;
-const notice = document.querySelector<HTMLElement>("#publisher-notice")!;
+let liveApi: LiveApiSettings | undefined;
+let liveApiLoading = false;
+const notice = document.querySelector<HTMLElement>("#live-api-notice")!;
 const simulation = document.querySelector<HTMLElement>("#simulation")!;
 const live = document.querySelector<HTMLElement>("#live")!;
-const integrations = [input("files"), input("captcha")];
+const filesToggle = input("files");
+const captchaToggle = input("captcha");
+const integrations = [filesToggle, captchaToggle];
 let mockOptions = integrations.map((el) => el.checked);
 let selection = 0;
 
 async function changeBackend() {
   const current = ++selection;
-  const real = selected("backend") === PUBLISHER_BACKEND;
-  publisher = undefined;
-  publisherLoading = real;
+  const real = selected("backend") === LIVE_API_BACKEND;
+  liveApi = undefined;
+  liveApiLoading = real;
 
   if (real) {
     mockOptions = integrations.map((el) => el.checked);
@@ -140,7 +142,7 @@ async function changeBackend() {
 
   integrations.forEach((el, index) => {
     el.disabled = real;
-    el.checked = real || mockOptions[index];
+    el.checked = !real && mockOptions[index];
   });
   simulation.hidden = real;
   notice.hidden = !real;
@@ -151,34 +153,46 @@ async function changeBackend() {
     return;
   }
 
-  notice.textContent = PUBLISHER_LOADING_MESSAGE;
+  notice.textContent = LIVE_API_LOADING_MESSAGE;
   render();
 
   try {
-    const settings = await loadPublisher();
+    const settings = await loadLiveApi();
 
     if (selection !== current) {
       return;
     }
 
-    publisher = settings;
-    notice.textContent =
-      "Files upload to S3 on selection. AWS WAF runs before sending to " +
-      settings.endpoint;
+    liveApi = settings;
+    filesToggle.disabled = !settings.attachments;
+    filesToggle.checked = Boolean(settings.attachments);
+    captchaToggle.disabled = !settings.captcha;
+    captchaToggle.checked = Boolean(settings.captcha);
+    notice.textContent = [
+      `Feedback is sent to ${settings.endpoint}.`,
+      settings.attachments
+        ? "When file attachments are enabled, files upload to S3 on selection."
+        : "",
+      settings.captcha
+        ? "When CAPTCHA is enabled, AWS WAF verification runs before submission."
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
   } catch {
     if (selection !== current) {
       return;
     }
 
-    notice.textContent = PUBLISHER_UNAVAILABLE_MESSAGE;
+    notice.textContent = LIVE_API_UNAVAILABLE_MESSAGE;
   }
 
-  publisherLoading = false;
+  liveApiLoading = false;
   render();
 }
 
 function configuration(): FeedbackConfig {
-  const verify = input("captcha").checked;
+  const verify = captchaToggle.checked;
   const appearance = {
     variant: selected("variant") as FeedbackConfig["variant"],
 
@@ -188,21 +202,28 @@ function configuration(): FeedbackConfig {
       emailPlaceholder: "you@example.com",
       message: "Message",
       messagePlaceholder: "Tell us what you think…",
-      submit: publisher ? "Send to Publisher" : "Send feedback",
-      success: publisher
-        ? "Feedback sent to Publisher."
+      submit: liveApi ? "Send to Live API" : "Send feedback",
+      success: liveApi
+        ? "Feedback sent to Live API."
         : "Feedback sent locally!",
     },
   };
 
-  if (publisher) {
-    return { ...appearance, ...publisherConfig(publisher) };
+  if (liveApi) {
+    return {
+      ...appearance,
+      ...liveApiConfig({
+        ...liveApi,
+        attachments: filesToggle.checked ? liveApi.attachments : undefined,
+        captcha: verify ? liveApi.captcha : undefined,
+      }),
+    };
   }
 
   return {
     ...appearance,
     captcha: verify ? mockCaptcha() : undefined,
-    attachments: input("files").checked
+    attachments: filesToggle.checked
       ? {
           accept: [...DEMO_ATTACHMENT_TYPES],
           maxFileSize: MAX_DEMO_FILE_SIZE_BYTES,
@@ -323,11 +344,11 @@ function render() {
     selected("variant") !== "floating";
   styleLauncher();
 
-  if (selected("backend") === PUBLISHER_BACKEND && !publisher) {
+  if (selected("backend") === LIVE_API_BACKEND && !liveApi) {
     const message = document.createElement("p");
     message.textContent = notice.textContent;
 
-    if (publisherLoading) {
+    if (liveApiLoading) {
       message.classList.add("demo-loading");
     }
 
