@@ -95,6 +95,198 @@ Use unique, nonempty values supported by your API. The built-in transport sends 
 - **CAPTCHA.** Pass `captcha` or create an AWS WAF adapter with `createAwsWafCaptcha({ apiKey, jsApiUrl })` from `@singnet/feedback-form/captcha/aws-waf`. Opening a floating or modal form starts loading the AWS SDK and requesting a background token. Inline forms start on client mount. The interactive challenge appears on submission. The configured AWS WAF key must allow the application's domain. See the [integration example](examples/config.ts) for both adapters. Create the integration configuration once per mounted form and keep server secrets on the server.
 - **Custom backend.** Supply `transport(data, { fetch, signal })` in place of `endpoint` and `source`. Use the supplied `fetch` and pass through `signal` so CAPTCHA and cancellation work. Reject the promise if submission fails.
 
+### Complete configuration
+
+Place this example in `feedback-config.ts` and use it with either framework.
+Replace the endpoint, source, icon path, signing service, upload origin, and AWS
+WAF settings with your application's values. Create a configuration per mounted
+form when using stateful adapters such as AWS WAF CAPTCHA. You can omit
+`attachments`, `captcha`, and any individual label overrides.
+
+```ts
+import type {
+  FeedbackConfig,
+  FeedbackLabels,
+} from "@singnet/feedback-form/core";
+import { createAwsWafCaptcha } from "@singnet/feedback-form/captcha/aws-waf";
+import { createS3Uploader } from "@singnet/feedback-form/upload/s3";
+
+const BYTES_PER_MEBIBYTE = 1_024 ** 2;
+
+const labels = {
+  title: "Send us feedback",
+  open: "Send feedback",
+  close: "Close",
+  category: "Category",
+  question: "Question",
+  bug: "Bug",
+  feedback: "Feedback",
+  name: "Name",
+  email: "Email",
+  message: "Message",
+  namePlaceholder: "Enter your name",
+  emailPlaceholder: "you@example.com",
+  messagePlaceholder: "Tell us what happened",
+  drop: "Drop files here or",
+  upload: "browse files",
+  remove: "Remove",
+  retry: "Retry",
+  uploading: "Uploading…",
+  ready: "Uploaded",
+  pending: "Selected",
+  submit: "Send feedback",
+  submitting: "Sending…",
+  cancel: "Cancel",
+  timeout: "The request timed out. Please try again.",
+  success: "Thank you for your feedback!",
+  error: "Could not send feedback. Please try again.",
+  captchaError: "Verification incomplete. Please try again.",
+  uploadError: "Upload failed. Retry or remove the file.",
+  invalidEmail: "Enter a valid email address.",
+  required: "Fill in all required fields.",
+  typeError: "Unsupported file type.",
+  sizeError: "File too large.",
+  totalError: "Total file size exceeded.",
+  countError: "Too many files.",
+  maxFiles: "Maximum files",
+  maxFileSize: "Per file",
+  maxTotalSize: "Total size",
+} satisfies FeedbackLabels;
+
+export function createFeedbackConfig() {
+  return {
+    endpoint: "/user/message",
+    source: "MY_APP",
+    categories: [
+      "question",
+      "bug",
+      "feedback",
+      { value: "billing", label: "Billing and payments" },
+    ],
+    variant: "floating",
+    position: "bottom-right",
+    theme: "auto",
+    className: "app-feedback",
+    icon: "/icons/feedback.svg",
+    labels,
+    disabled: false,
+    successTimeout: 5_000,
+    submitTimeoutMs: 180_000,
+    closeOnSuccess: true,
+    attachments: {
+      uploader: createS3Uploader({
+        baseUrl: "/files",
+        folder: "feedback",
+        getHeaders: () => ({}),
+        allowedUploadOrigins: ["https://my-bucket.s3.us-east-1.amazonaws.com"],
+      }),
+      accept: ["image/*", ".pdf"],
+      maxFileSize: 5 * BYTES_PER_MEBIBYTE,
+      maxTotalSize: 15 * BYTES_PER_MEBIBYTE,
+      maxFiles: 3,
+      uploadTimeoutMs: 60_000,
+      uploadOn: "submit",
+    },
+    captcha: createAwsWafCaptcha({
+      apiKey: "YOUR_AWS_WAF_CLIENT_API_KEY",
+      jsApiUrl: "https://example.com/your-aws-waf-integration/jsapi.js",
+    }),
+    onOpen: () => console.info("Feedback form opened"),
+    onClose: () => console.info("Feedback form closed"),
+    onSuccess: () => console.info("Feedback sent"),
+    onError: ({ stage, code }) => console.warn("Feedback error", stage, code),
+  } satisfies FeedbackConfig;
+}
+
+export function createCustomFeedbackConfig() {
+  const { endpoint, source, ...options } = createFeedbackConfig();
+
+  return {
+    ...options,
+    async transport(data, { fetch, signal }) {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...data, source }),
+        signal,
+      });
+
+      if (!response.ok) {
+        throw new Error("Could not send feedback");
+      }
+
+      const body = await response.text();
+
+      if (body.trim() && JSON.parse(body)?.status === "failed") {
+        throw new Error("The feedback API rejected the message");
+      }
+    },
+  } satisfies FeedbackConfig;
+}
+```
+
+Use `createFeedbackConfig()` for the built-in backend. Use
+`createCustomFeedbackConfig()` for an API that accepts the example's custom
+JSON payload, or adapt the payload to your API. The `transport` option replaces
+`endpoint` and `source` on the form configuration. The supplied `fetch` and
+`signal` preserve CAPTCHA and cancellation support.
+
+The example assumes the same-origin `/files` signing service uses the
+application's session. If your service requires a header, return it from
+`getHeaders`. Keep server credentials on the server. You can also supply your
+own uploader with `upload(file, { email, signal })`, which returns a promise
+that resolves to `{ url, key? }`. A custom CAPTCHA adapter supplies `fetch` and
+can also implement `preload()` and `destroy()`.
+
+Pass the configuration with `<FeedbackForm {...config} />` in React or
+`<FeedbackForm v-bind="config" />` in Vue. Either framework can also supply a
+custom trigger for floating and modal forms. The `icon` option applies to the
+built-in trigger.
+
+**React**
+
+```tsx
+import { useState } from "react";
+import { FeedbackForm } from "@singnet/feedback-form/react";
+import "@singnet/feedback-form/styles.css";
+import { createFeedbackConfig } from "./feedback-config";
+
+export default function App() {
+  const [config] = useState(createFeedbackConfig);
+
+  return (
+    <FeedbackForm
+      {...config}
+      renderTrigger={({ open }) => (
+        <button type="button" onClick={open}>
+          Send feedback
+        </button>
+      )}
+    />
+  );
+}
+```
+
+**Vue**
+
+```vue
+<script setup lang="ts">
+import { FeedbackForm } from "@singnet/feedback-form/vue";
+import "@singnet/feedback-form/styles.css";
+import { createFeedbackConfig } from "./feedback-config";
+
+const config = createFeedbackConfig();
+</script>
+
+<template>
+  <FeedbackForm v-bind="config">
+    <template #trigger="{ open }">
+      <button type="button" @click="open">Send feedback</button>
+    </template>
+  </FeedbackForm>
+</template>
+```
+
 ## Development
 
 Use **Node.js 24.x** with npm to install dependencies, build, test, run the demo, or create an archive. This is the repository's development version. An application consuming the built package uses its own Node.js toolchain.
