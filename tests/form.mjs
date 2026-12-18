@@ -289,7 +289,8 @@ test("S3 checks PUT and encodes keys", async (testContext) => {
       signal: new AbortController().signal,
     }),
   );
-  assert.match(calls[0].url, /a%2Bb%40example.org_x%26y/);
+  assert.match(calls[0].url, /_x%26y$/);
+  assert.ok(!decodeURIComponent(calls[0].url).includes("a+b@example.org"));
   assert.equal(calls[1].init.headers, undefined);
 });
 

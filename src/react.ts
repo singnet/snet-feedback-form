@@ -21,6 +21,11 @@ export function FeedbackForm(props: FeedbackFormProps) {
   const [controller] = useState(() => new Controller(props));
   controller.config = props;
   const wasOpen = useRef(false);
+  const attachmentsEnabled = !!props.attachments;
+
+  useEffect(() => {
+    controller.syncAttachments();
+  }, [controller, attachmentsEnabled]);
 
   useEffect(() => {
     if (props.variant === "inline" && !props.disabled) {

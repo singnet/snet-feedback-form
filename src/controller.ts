@@ -7,8 +7,35 @@ import {
 } from "./core.js";
 import { CAPTCHA_ERROR_NAME } from "./captcha/error.js";
 import { FEEDBACK_CATEGORIES } from "./feedback-categories.js";
+import { UploadQueue, withTimeout } from "./operations.js";
 
 const DEFAULT_SUCCESS_TIMEOUT_MS = 5_000;
+const DEFAULT_UPLOAD_TIMEOUT_MS = 60_000;
+const DEFAULT_SUBMIT_TIMEOUT_MS = 180_000;
+const TIMEOUT_CODE = "timeout";
+
+function timedOut(job: AbortController) {
+  return job.signal.reason?.name === "TimeoutError";
+}
+
+function acceptsFile(file: File, patterns: string[]) {
+  const type = file.type.toLowerCase();
+  const name = file.name.toLowerCase();
+
+  return patterns.some((pattern) => {
+    const rule = pattern.trim().toLowerCase();
+
+    if (rule.startsWith(".")) {
+      return name.endsWith(rule);
+    }
+
+    if (rule.endsWith("/*")) {
+      return type.startsWith(rule.slice(0, -1));
+    }
+
+    return !!type && type === rule;
+  });
+}
 
 const empty = (category: string): Fields => ({
   name: "",
@@ -28,6 +55,7 @@ interface Item {
 export class Controller {
   fields: Fields;
   files: Item[] = [];
+  private readonly uploads = new UploadQueue();
   private nextFileId = 0;
   opened = false;
   success = false;
@@ -148,11 +176,32 @@ export class Controller {
     this.config.onOpen?.();
   };
 
+  private abortRequest() {
+    this.request?.abort();
+    this.request = undefined;
+    this.files.forEach((item) => this.cancelUpload(item));
+  }
+
+  cancel = () => {
+    this.abortRequest();
+    this.notify();
+  };
+
+  syncAttachments() {
+    if (!this.config.attachments && this.files.length) {
+      this.abortRequest();
+      this.files = [];
+      this.error = "";
+      this.notify();
+    }
+  }
+
   close = () => {
-    if (!this.opened || this.busy) {
+    if (!this.opened) {
       return;
     }
 
+    this.abortRequest();
     this.opened = false;
     this.notify();
     this.config.onClose?.();
@@ -209,7 +258,7 @@ export class Controller {
     const errors: string[] = [];
 
     for (const file of files) {
-      if (options.accept?.length && !options.accept.includes(file.type)) {
+      if (options.accept?.length && !acceptsFile(file, options.accept)) {
         errors.push(file.name + ": " + labels.typeError);
       }
 
@@ -254,9 +303,7 @@ export class Controller {
     this.notify();
   }
 
-  private async upload(item: Item) {
-    const options = this.config.attachments;
-
+  private async upload(item: Item, options = this.config.attachments) {
     if (!options || item.job || item.url) {
       return;
     }
@@ -272,10 +319,13 @@ export class Controller {
     this.notify();
 
     try {
-      const result = await options.uploader.upload(item.file, {
-        email: this.fields.email,
-        signal: job.signal,
-      });
+      const { uploader, uploadTimeoutMs = DEFAULT_UPLOAD_TIMEOUT_MS } = options;
+      const email = this.fields.email;
+      const result = await this.uploads.run(job.signal, () =>
+        withTimeout(job, uploadTimeoutMs, () =>
+          uploader.upload(item.file, { email, signal: job.signal }),
+        ),
+      );
 
       if (job.signal.aborted) {
         return;
@@ -287,12 +337,16 @@ export class Controller {
 
       item.url = result.url;
     } catch {
-      if (job.signal.aborted) {
+      if (item.job !== job) {
         return;
       }
 
       item.failed = true;
-      this.report("upload", "upload", this.labels.uploadError);
+      this.report(
+        "upload",
+        timedOut(job) ? TIMEOUT_CODE : "upload",
+        this.labels.uploadError,
+      );
     } finally {
       if (item.job === job) {
         item.job = undefined;
@@ -302,6 +356,8 @@ export class Controller {
   }
 
   async submit() {
+    this.syncAttachments();
+
     if (this.blocked) {
       return;
     }
@@ -321,28 +377,39 @@ export class Controller {
     this.error = "";
     this.resetSuccess();
     const job = new AbortController();
+    const config = { ...this.config };
+    const fields = { ...this.fields, category: this.selectedCategory };
+    const files = [...this.files];
     this.request = job;
     this.notify();
 
     try {
-      await Promise.all(this.files.map((file) => this.upload(file)));
+      await Promise.all(
+        files.map((file) => this.upload(file, config.attachments)),
+      );
 
-      if (job.signal.aborted || this.files.some((item) => !item.url)) {
+      if (job.signal.aborted || files.some((item) => !item.url)) {
         return;
       }
 
-      await sendMessage(
-        this.config,
-        { ...this.fields, category: this.selectedCategory },
-        this.files.map((item) => item.url!),
-        job.signal,
+      const urls = files.map((item) => item.url!);
+      await withTimeout(
+        job,
+        config.submitTimeoutMs ?? DEFAULT_SUBMIT_TIMEOUT_MS,
+        () => sendMessage(config, fields, urls, job.signal),
       );
 
       if (job.signal.aborted) {
         return;
       }
     } catch (err) {
-      if (!job.signal.aborted) {
+      if (this.request !== job) {
+        return;
+      }
+
+      if (timedOut(job)) {
+        this.report("submit", TIMEOUT_CODE, labels.timeout);
+      } else if (!job.signal.aborted) {
         const captcha = err instanceof Error && err.name === CAPTCHA_ERROR_NAME;
         this.report(
           captcha ? "captcha" : "submit",
@@ -366,22 +433,20 @@ export class Controller {
     this.timer = setTimeout(() => {
       this.resetSuccess();
       this.notify();
-    }, this.config.successTimeout ?? DEFAULT_SUCCESS_TIMEOUT_MS);
+    }, config.successTimeout ?? DEFAULT_SUCCESS_TIMEOUT_MS);
 
-    if (this.config.closeOnSuccess !== false) {
+    if (config.closeOnSuccess !== false) {
       this.close();
     }
 
     this.notify();
-    this.config.onSuccess?.();
+    config.onSuccess?.();
   }
 
   dispose = () => {
     this.listeners.clear();
     this.resetSuccess();
-    this.request?.abort();
-    this.request = undefined;
-    this.files.forEach((item) => this.cancelUpload(item));
+    this.abortRequest();
     this.files = [];
     this.fields = empty(this.categories[0].value);
     this.config.captcha?.destroy?.();

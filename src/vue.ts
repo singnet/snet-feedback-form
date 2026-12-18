@@ -4,6 +4,7 @@ import {
   useId,
   shallowRef,
   watchPostEffect,
+  watch,
   onUnmounted,
   onUpdated,
   type VNodeChild,
@@ -33,6 +34,7 @@ const component = defineComponent({
     "labels",
     "disabled",
     "successTimeout",
+    "submitTimeoutMs",
     "closeOnSuccess",
     "onOpen",
     "onClose",
@@ -46,6 +48,11 @@ const component = defineComponent({
     const unsubscribe = controller.subscribe(() => {
       revision.value++;
     });
+
+    watch(
+      () => !!props.attachments,
+      () => controller.syncAttachments(),
+    );
 
     watchPostEffect(() => {
       if (props.variant === "inline" && !props.disabled) {

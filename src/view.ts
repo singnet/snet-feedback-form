@@ -128,14 +128,25 @@ export function renderForm<RenderedElement>(
         { class: cls("header") },
         createElement("h2", { id, class: cls("title") }, text(labels.title)),
         ...(inline
-          ? []
+          ? controller.busy
+            ? [
+                createElement(
+                  "button",
+                  {
+                    type: "button",
+                    class: cls("cancel"),
+                    onClick: controller.cancel,
+                  },
+                  text(labels.cancel),
+                ),
+              ]
+            : []
           : [
               createElement(
                 "button",
                 {
                   type: "button",
                   class: cls("close"),
-                  disabled: controller.busy,
                   onClick: controller.close,
                   "aria-label": labels.close,
                   title: labels.close,

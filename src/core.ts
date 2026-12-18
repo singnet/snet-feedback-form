@@ -19,6 +19,7 @@ export interface AttachmentConfig {
   maxFileSize?: number;
   maxTotalSize?: number;
   maxFiles?: number;
+  uploadTimeoutMs?: number;
   uploadOn?: "select" | "submit";
 }
 
@@ -69,6 +70,8 @@ export const defaults = {
   pending: "Selected",
   submit: "Submit",
   submitting: "Sending…",
+  cancel: "Cancel",
+  timeout: "The request timed out. Please try again.",
   success: "Thank you for your feedback!",
   error: "Could not send feedback. Please try again.",
   captchaError: "Verification incomplete. Please try again.",
@@ -100,6 +103,7 @@ export interface FeedbackOptions {
   labels?: Partial<FeedbackLabels>;
   disabled?: boolean;
   successTimeout?: number;
+  submitTimeoutMs?: number;
   closeOnSuccess?: boolean;
   onOpen?(): void;
   onClose?(): void;

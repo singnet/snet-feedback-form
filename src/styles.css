@@ -91,6 +91,16 @@
   flex-wrap: nowrap;
 }
 
+.snet-feedback__cancel {
+  margin-inline-start: auto;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .snet-feedback__title {
   font: inherit;
   font-weight: 650;

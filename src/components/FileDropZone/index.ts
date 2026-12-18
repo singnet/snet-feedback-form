@@ -27,7 +27,9 @@ export function fileDropZone<RenderedElement>(
   const labels = controller.labels;
   const limits = [
     options.accept
-      ?.map((mime) => mime.split("/").pop()?.toUpperCase())
+      ?.map((mime) =>
+        mime.endsWith("/*") ? mime : mime.split("/").pop()?.toUpperCase(),
+      )
       .join(", "),
     options.maxFileSize != null &&
       labels.maxFileSize + ": " + formatSize(options.maxFileSize),
