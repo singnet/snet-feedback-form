@@ -6,18 +6,11 @@ An embeddable feedback form for React and Vue, with optional file attachments an
 
 The React adapter supports React 18 and 19. The Vue adapter supports Vue 3.5.48 and later Vue 3 releases. Use the adapter for your framework in an existing application with an ESM-aware bundler.
 
-1. From the feedback-form repository, use Node.js 24.x to build and pack the library.
+Install the package from your application directory.
 
-   ```sh
-   npm ci
-   npm pack
-   ```
-
-2. From your application directory, install the resulting archive. Replace the sample path with the actual archive path.
-
-   ```sh
-   npm install "/path/to/snet-feedback-form-0.2.0.tgz"
-   ```
+```sh
+npm i snet-feedback-form
+```
 
 ### React
 
