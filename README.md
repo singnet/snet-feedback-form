@@ -4,7 +4,7 @@ An embeddable feedback form for React and Vue, with optional file attachments an
 
 ## Installation
 
-The React adapter supports React 18 and 19. The Vue adapter supports Vue 3.5 and later Vue 3 releases. Use the adapter for your framework in an existing application with an ESM-aware bundler.
+The React adapter supports React 18 and 19. The Vue adapter supports Vue 3.5.48 and later Vue 3 releases. Use the adapter for your framework in an existing application with an ESM-aware bundler.
 
 1. From the feedback-form repository, use Node.js 24.x to build and pack the library.
 
