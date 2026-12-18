@@ -164,17 +164,24 @@ for (const framework of ["react", "vue"]) {
             );
             await step(() => find("button").click());
 
-            for (const [name, value] of Object.entries({
-              email: "me@example.org",
-              name: "N",
-              feedback: "Hi",
-            })) {
-              const el = find("[name=" + name + "]");
-              await step(() => {
-                el.value = value;
-                el.dispatchEvent(new Event("input", { bubbles: true }));
+            const fill = (name, value) =>
+              step(() => {
+                const field = find("[name=" + name + "]");
+                field.value = value;
+                field.dispatchEvent(new Event("input", { bubbles: true }));
               });
-            }
+
+            const submit = find("button[type=submit]");
+            assert.equal(submit.disabled, true);
+            await fill("name", "N");
+            await fill("feedback", "Hi");
+            assert.equal(submit.disabled, true);
+            await fill("email", "me@example.org");
+            await fill("feedback", "404");
+            assert.equal(submit.disabled, true);
+            await fill("feedback", "\u042f");
+            assert.equal(submit.disabled, false);
+            await fill("feedback", "Hi");
 
             await step(() => {
               const select = find("select");

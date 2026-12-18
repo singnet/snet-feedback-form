@@ -81,6 +81,18 @@ export class Controller {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.fields.email);
   }
 
+  get hasMessageLetter() {
+    return /\p{L}/u.test(this.fields.feedback);
+  }
+
+  get canSubmit() {
+    return (
+      !this.blocked &&
+      Boolean(this.fields.email.trim()) &&
+      this.hasMessageLetter
+    );
+  }
+
   get busy() {
     return !!this.request;
   }
@@ -297,7 +309,7 @@ export class Controller {
     const labels = this.labels;
     this.invalid = true;
 
-    if (!this.fields.name.trim() || !this.fields.feedback.trim()) {
+    if (!this.fields.name.trim() || !this.hasMessageLetter) {
       return this.report("validation", "required", labels.required);
     }
 
