@@ -1,243 +1,140 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="/demo.css" />
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Feedback Studio · @singnet/feedback-form</title>
-  </head>
-  <body>
-    <header>
-      <div class="brand">
-        <span class="logo"
-          ><i class="demo-icon icon-layers" aria-hidden="true"></i></span
-        >Feedback Studio
+
+<head>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/demo.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Feedback Studio · @singnet/feedback-form</title>
+</head>
+
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo"><i class="demo-icon icon-layers" aria-hidden="true"></i></span>Feedback Studio
+    </div>
+    <code>@singnet/feedback-form</code>
+    <button id="reset">
+      <i class="demo-icon icon-rotate-ccw" aria-hidden="true"></i>Reset
+    </button>
+  </header>
+  <main>
+    <aside>
+      <h1>
+        <i class="demo-icon icon-sliders-horizontal" aria-hidden="true"></i>Configuration
+      </h1>
+      <section>
+        <fieldset>
+          <legend>Framework</legend>
+          <div class="segments">
+            <label><input type="radio" name="framework" value="react" checked /><span><img class="framework-icon"
+                  src="./assets/react.svg" alt="" />React</span></label>
+            <label><input type="radio" name="framework" value="vue" /><span><img class="framework-icon"
+                  src="./assets/vue.svg" alt="" />Vue</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Display mode</legend>
+          <div class="segments modes">
+            <label><input type="radio" name="variant" value="inline" checked /><span><i class="demo-icon icon-panel-top"
+                  aria-hidden="true"></i>Inline</span></label>
+            <label><input type="radio" name="variant" value="floating" /><span><i class="demo-icon icon-messages-square"
+                  aria-hidden="true"></i>Floating</span></label>
+            <label><input type="radio" name="variant" value="modal" /><span><i class="demo-icon icon-app-window"
+                  aria-hidden="true"></i>Modal</span></label>
+          </div>
+        </fieldset>
+      </section>
+      <section id="launcher" hidden aria-labelledby="launcher-title">
+        <h2 id="launcher-title">Floating trigger button</h2>
+        <label class="row">Button size<input id="diameter" type="range" min="40" max="88" value="55" /><output
+            for="diameter">55 px</output></label>
+        <label class="row">Button color<input id="button-color" type="color" value="#ffffff" /></label>
+        <div class="icon-field">
+          <label for="button-icon">Button icon</label><input id="button-icon" type="file"
+            accept="image/svg+xml,image/png,image/jpeg,image/webp" />
+        </div>
+        <button id="default-icon" type="button" hidden>
+          Restore ASI icon
+        </button>
+      </section>
+      <section>
+        <fieldset>
+          <legend>Form theme</legend>
+          <div class="themes">
+            <label><input type="radio" name="skin" value="light" checked /><span>Light</span></label>
+            <label><input type="radio" name="skin" value="dark" /><span>Dark</span></label>
+            <label><input type="radio" name="skin" value="mint" /><span>Mint</span></label>
+          </div>
+        </fieldset>
+        <label class="row">Accent color<span class="color"><input type="color" id="accent" value="#315efb" /><output
+              for="accent">#315EFB</output></span></label>
+      </section>
+      <section>
+        <h2>Integrations</h2>
+        <label class="row"><i class="demo-icon icon-paperclip" aria-hidden="true"></i>File
+          attachments<input id="files" type="checkbox" role="switch" /></label>
+        <label class="row"><i class="demo-icon icon-shield-check" aria-hidden="true"></i>CAPTCHA<input id="captcha"
+            type="checkbox" role="switch" /></label>
+      </section>
+      <section>
+        <fieldset>
+          <legend>Backend</legend>
+          <div class="segments">
+            <label><input name="backend" type="radio" value="mock" checked
+                autocomplete="off" /><span>Mock</span></label>
+            <label><input name="backend" type="radio" value="live-api" autocomplete="off" /><span>Live
+                API</span></label>
+          </div>
+        </fieldset>
+        <div id="live-api-notice" hidden role="status"></div>
+        <div id="simulation">
+          <label for="response">Simulated response</label>
+          <select id="response">
+            <option value="success">Success</option>
+            <option value="error">Submission error</option>
+            <option value="slow">Slow response (4s)</option>
+            <option value="upload" disabled>Upload error</option>
+          </select>
+          <p>
+            <i class="demo-icon icon-info" aria-hidden="true"></i>Requests and
+            files stay in this browser.
+          </p>
+        </div>
+      </section>
+    </aside>
+    <article>
+      <div class="toolbar">
+        <h2><i class="dot"></i>Live preview</h2>
+        <strong id="live" hidden>Live API · Real requests</strong>
+        <div class="devices">
+          <label title="Desktop"><input type="radio" name="device" value="desktop" checked
+              aria-label="Desktop" /><span><i class="demo-icon icon-monitor" aria-hidden="true"></i></span></label>
+          <label title="Mobile"><input type="radio" name="device" value="mobile" aria-label="Mobile" /><span><i
+                class="demo-icon icon-smartphone" aria-hidden="true"></i></span></label>
+        </div>
+        <button id="reload" title="Reset form" aria-label="Reset form">
+          <i class="demo-icon icon-refresh-cw" aria-hidden="true"></i>
+        </button>
       </div>
-      <code>@singnet/feedback-form</code>
-      <button id="reset">
-        <i class="demo-icon icon-rotate-ccw" aria-hidden="true"></i>Reset
-      </button>
-    </header>
-    <main>
-      <aside>
-        <h1>
-          <i class="demo-icon icon-sliders-horizontal" aria-hidden="true"></i
-          >Configuration
-        </h1>
-        <section>
-          <fieldset>
-            <legend>Framework</legend>
-            <div class="segments">
-              <label
-                ><input
-                  type="radio"
-                  name="framework"
-                  value="react"
-                  checked
-                /><span
-                  ><img
-                    class="framework-icon"
-                    src="./assets/react.svg"
-                    alt=""
-                  />React</span
-                ></label
-              >
-              <label
-                ><input type="radio" name="framework" value="vue" /><span
-                  ><img
-                    class="framework-icon"
-                    src="./assets/vue.svg"
-                    alt=""
-                  />Vue</span
-                ></label
-              >
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend>Display mode</legend>
-            <div class="segments modes">
-              <label
-                ><input
-                  type="radio"
-                  name="variant"
-                  value="inline"
-                  checked
-                /><span
-                  ><i class="demo-icon icon-panel-top" aria-hidden="true"></i
-                  >Inline</span
-                ></label
-              >
-              <label
-                ><input type="radio" name="variant" value="floating" /><span
-                  ><i
-                    class="demo-icon icon-messages-square"
-                    aria-hidden="true"
-                  ></i
-                  >Floating</span
-                ></label
-              >
-              <label
-                ><input type="radio" name="variant" value="modal" /><span
-                  ><i class="demo-icon icon-app-window" aria-hidden="true"></i
-                  >Modal</span
-                ></label
-              >
-            </div>
-          </fieldset>
-          <div id="launcher" hidden>
-            <label class="row"
-              >Button size<input
-                id="diameter"
-                type="range"
-                min="40"
-                max="88"
-                value="55"
-              /><output for="diameter">55 px</output></label
-            >
-            <label class="row"
-              >Background<input id="button-color" type="color" value="#ffffff"
-            /></label>
-            <div class="row">
-              <label for="button-icon">Custom icon</label
-              ><input
-                id="button-icon"
-                type="file"
-                accept="image/svg+xml,image/png,image/jpeg,image/webp"
-              />
-            </div>
-            <button id="default-icon" type="button" hidden>
-              Restore ASI icon
-            </button>
-          </div>
-        </section>
-        <section>
-          <fieldset>
-            <legend>Theme</legend>
-            <div class="themes">
-              <label
-                ><input type="radio" name="skin" value="light" checked /><span
-                  >Light</span
-                ></label
-              >
-              <label
-                ><input type="radio" name="skin" value="dark" /><span
-                  >Dark</span
-                ></label
-              >
-              <label
-                ><input type="radio" name="skin" value="mint" /><span
-                  >Mint</span
-                ></label
-              >
-            </div>
-          </fieldset>
-          <label class="row"
-            >Accent color<span class="color"
-              ><input type="color" id="accent" value="#315efb" /><output
-                for="accent"
-                >#315EFB</output
-              ></span
-            ></label
-          >
-        </section>
-        <section>
-          <h2>Integrations</h2>
-          <label class="row"
-            ><i class="demo-icon icon-paperclip" aria-hidden="true"></i>File
-            attachments<input id="files" type="checkbox" role="switch"
-          /></label>
-          <label class="row"
-            ><i class="demo-icon icon-shield-check" aria-hidden="true"></i
-            >CAPTCHA<input id="captcha" type="checkbox" role="switch"
-          /></label>
-        </section>
-        <section>
-          <fieldset>
-            <legend>Backend</legend>
-            <div class="segments">
-              <label
-                ><input
-                  name="backend"
-                  type="radio"
-                  value="mock"
-                  checked
-                  autocomplete="off"
-                /><span>Mock</span></label
-              >
-              <label
-                ><input
-                  name="backend"
-                  type="radio"
-                  value="live-api"
-                  autocomplete="off"
-                /><span>Live API</span></label
-              >
-            </div>
-          </fieldset>
-          <div id="live-api-notice" hidden role="status"></div>
-          <div id="simulation">
-            <label for="response">Simulated response</label>
-            <select id="response">
-              <option value="success">Success</option>
-              <option value="error">Submission error</option>
-              <option value="slow">Slow response (4s)</option>
-              <option value="upload" disabled>Upload error</option>
-            </select>
-            <p>
-              <i class="demo-icon icon-info" aria-hidden="true"></i>Requests and
-              files stay in this browser.
-            </p>
-          </div>
-        </section>
-      </aside>
-      <article>
-        <div class="toolbar">
-          <h2><i class="dot"></i>Live preview</h2>
-          <strong id="live" hidden>Live API · Real requests</strong>
-          <div class="devices">
-            <label title="Desktop"
-              ><input
-                type="radio"
-                name="device"
-                value="desktop"
-                checked
-                aria-label="Desktop" /><span
-                ><i class="demo-icon icon-monitor" aria-hidden="true"></i></span
-            ></label>
-            <label title="Mobile"
-              ><input
-                type="radio"
-                name="device"
-                value="mobile"
-                aria-label="Mobile" /><span
-                ><i
-                  class="demo-icon icon-smartphone"
-                  aria-hidden="true"
-                ></i></span
-            ></label>
-          </div>
-          <button id="reload" title="Reset form" aria-label="Reset form">
-            <i class="demo-icon icon-refresh-cw" aria-hidden="true"></i>
-          </button>
-        </div>
-        <div class="canvas">
-          <div id="viewport">
-            <div id="app">
-              <p class="demo-loading" role="status">Loading demo…</p>
-            </div>
+      <div class="canvas">
+        <div id="viewport">
+          <div id="app">
+            <p class="demo-loading" role="status">Loading demo…</p>
           </div>
         </div>
-      </article>
-    </main>
-    <dialog id="challenge" aria-labelledby="verify">
-      <h2 id="verify">Simulated CAPTCHA</h2>
-      <p>Confirm to continue the local submission.</p>
-      <form method="dialog">
-        <button value="cancel">Cancel</button
-        ><button value="confirm">Verify</button>
-      </form>
-    </dialog>
-    <script type="module" src="/main.ts"></script>
-  </body>
+      </div>
+    </article>
+  </main>
+  <dialog id="challenge" aria-labelledby="verify">
+    <h2 id="verify">Simulated CAPTCHA</h2>
+    <p>Confirm to continue the local submission.</p>
+    <form method="dialog">
+      <button value="cancel">Cancel</button><button value="confirm">Verify</button>
+    </form>
+  </dialog>
+  <script type="module" src="/main.ts"></script>
+</body>
+
 </html>

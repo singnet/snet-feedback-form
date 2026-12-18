@@ -672,10 +672,27 @@ aside p .demo-icon {
   --icon: url("./assets/refresh-cw.svg");
 }
 
-#launcher:not([hidden]) {
-  display: grid;
+#launcher[hidden] {
+  display: none;
+}
+#launcher {
   gap: 12px;
   min-width: 0;
+}
+#launcher p {
+  margin: -6px 0 0;
+  color: #53617a;
+  font-size: 12px;
+  line-height: 1.5;
+}
+#launcher .icon-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+#launcher .icon-field label {
+  margin: 0;
+  font-weight: inherit;
 }
 #diameter {
   width: 38%;
@@ -691,8 +708,8 @@ aside p .demo-icon {
   background: transparent;
 }
 #button-icon {
-  width: 60%;
-  margin-left: auto;
+  min-width: 0;
+  width: 100%;
   font-size: 12px;
 }
 #default-icon,
