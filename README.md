@@ -1,4 +1,4 @@
-# @singnet/feedback-form
+# snet-feedback-form
 
 An embeddable feedback form for React and Vue, with optional file attachments and AWS WAF CAPTCHA. The package ships ESM, TypeScript declarations, and a stylesheet.
 
@@ -16,7 +16,7 @@ The React adapter supports React 18 and 19. The Vue adapter supports Vue 3.5.48 
 2. From your application directory, install the resulting archive. Replace the sample path with the actual archive path.
 
    ```sh
-   npm install "/path/to/snet-feedback-form-0.1.0.tgz"
+   npm install "/path/to/snet-feedback-form-0.2.0.tgz"
    ```
 
 ### React
@@ -24,8 +24,8 @@ The React adapter supports React 18 and 19. The Vue adapter supports Vue 3.5.48 
 Render the form in an existing component, such as `App.tsx`.
 
 ```tsx
-import { FeedbackForm } from "@singnet/feedback-form/react";
-import "@singnet/feedback-form/styles.css";
+import { FeedbackForm } from "snet-feedback-form/react";
+import "snet-feedback-form/styles.css";
 
 export default function App() {
   return <FeedbackForm endpoint="/user/message" source="MY_REACT_APP" />;
@@ -38,8 +38,8 @@ Render the form in a single-file component, such as `App.vue`.
 
 ```vue
 <script setup lang="ts">
-import { FeedbackForm } from "@singnet/feedback-form/vue";
-import "@singnet/feedback-form/styles.css";
+import { FeedbackForm } from "snet-feedback-form/vue";
+import "snet-feedback-form/styles.css";
 </script>
 
 <template>
@@ -85,14 +85,14 @@ export const FEEDBACK_CATEGORIES = [
 - React uses `<FeedbackForm endpoint="/user/message" source="APP" categories={FEEDBACK_CATEGORIES} />`.
 - Vue uses `<FeedbackForm endpoint="/user/message" source="APP" :categories="FEEDBACK_CATEGORIES" />`.
 
-Use unique, nonempty values supported by your API. The built-in transport sends the value as `message_type`. A custom transport receives it as `data.category`. Built-in string keys use the form labels. Other strings are displayed as supplied. To extend the defaults, import `FEEDBACK_CATEGORIES` from `@singnet/feedback-form/core` and spread it into your list.
+Use unique, nonempty values supported by your API. The built-in transport sends the value as `message_type`. A custom transport receives it as `data.category`. Built-in string keys use the form labels. Other strings are displayed as supplied. To extend the defaults, import `FEEDBACK_CATEGORIES` from `snet-feedback-form/core` and spread it into your list.
 
 ### Optional integrations
 
-- **Attachments.** Pass `attachments.uploader` or use `createS3Uploader` from `@singnet/feedback-form/upload/s3`. Set `accept`, `maxFiles`, `maxFileSize`, and `maxTotalSize` as needed. Size limits are in bytes. Use MIME types, families such as `image/*`, or extensions such as `.pdf` in `accept`. Validate file contents and limits on the server as well. Immediate uploads require a valid email. Set `uploadOn: "submit"` to defer uploads until submission.
+- **Attachments.** Pass `attachments.uploader` or use `createS3Uploader` from `snet-feedback-form/upload/s3`. Set `accept`, `maxFiles`, `maxFileSize`, and `maxTotalSize` as needed. Size limits are in bytes. Use MIME types, families such as `image/*`, or extensions such as `.pdf` in `accept`. Validate file contents and limits on the server as well. Immediate uploads require a valid email. Set `uploadOn: "submit"` to defer uploads until submission.
 - **Timeouts and cancellation.** Each form runs up to three concurrent uploads. The per-file `attachments.uploadTimeoutMs` defaults to 60,000 ms and excludes queue time. The `submitTimeoutMs` default is 180,000 ms after uploads, including CAPTCHA. Closing the form or pressing Cancel during an inline submission aborts the pending work and keeps the draft. Custom transports and uploaders should honor the supplied abort signal. Cancellation cannot recall a message already received by the server.
 - **S3.** Use HTTPS for the signing service or a same-origin path such as `/files`. Signed PUT URLs must use HTTPS. Set `allowedUploadOrigins` on `createS3Uploader` to restrict destinations, for example `["https://my-bucket.s3.us-east-1.amazonaws.com"]`. List the exact destination origins for file PUT requests (scheme, hostname and non-default port), without paths or trailing slashes. The list does not apply to the signing service or feedback endpoint. An empty list blocks every PUT. Without this list, the signing service is trusted to choose the HTTPS origin. Redirects are rejected. Each new file gets a `folder/timestamp-uuid_filename` key using `crypto.randomUUID()` in a secure context. The same key is used for signing and downloading. The S3 adapter excludes the form email. The original filename may still contain personal information, so redact URL query strings in logs. The backend must prevent overwrites across clients.
-- **CAPTCHA.** Pass `captcha` or create an AWS WAF adapter with `createAwsWafCaptcha({ apiKey, jsApiUrl })` from `@singnet/feedback-form/captcha/aws-waf`. Opening a floating or modal form starts loading the AWS SDK and requesting a background token. Inline forms start on client mount. The interactive challenge appears on submission. The configured AWS WAF key must allow the application's domain. See the [integration example](examples/config.ts) for both adapters. Create the integration configuration once per mounted form and keep server secrets on the server.
+- **CAPTCHA.** Pass `captcha` or create an AWS WAF adapter with `createAwsWafCaptcha({ apiKey, jsApiUrl })` from `snet-feedback-form/captcha/aws-waf`. Opening a floating or modal form starts loading the AWS SDK and requesting a background token. Inline forms start on client mount. The interactive challenge appears on submission. The configured AWS WAF key must allow the application's domain. See the [integration example](examples/config.ts) for both adapters. Create the integration configuration once per mounted form and keep server secrets on the server.
 - **Custom backend.** Supply `transport(data, { fetch, signal })` in place of `endpoint` and `source`. Use the supplied `fetch` and pass through `signal` so CAPTCHA and cancellation work. Reject the promise if submission fails.
 
 ### Complete configuration
@@ -107,9 +107,9 @@ form when using stateful adapters such as AWS WAF CAPTCHA. You can omit
 import type {
   FeedbackConfig,
   FeedbackLabels,
-} from "@singnet/feedback-form/core";
-import { createAwsWafCaptcha } from "@singnet/feedback-form/captcha/aws-waf";
-import { createS3Uploader } from "@singnet/feedback-form/upload/s3";
+} from "snet-feedback-form/core";
+import { createAwsWafCaptcha } from "snet-feedback-form/captcha/aws-waf";
+import { createS3Uploader } from "snet-feedback-form/upload/s3";
 
 const BYTES_PER_MEBIBYTE = 1_024 ** 2;
 
@@ -247,8 +247,8 @@ built-in trigger.
 
 ```tsx
 import { useState } from "react";
-import { FeedbackForm } from "@singnet/feedback-form/react";
-import "@singnet/feedback-form/styles.css";
+import { FeedbackForm } from "snet-feedback-form/react";
+import "snet-feedback-form/styles.css";
 import { createFeedbackConfig } from "./feedback-config";
 
 export default function App() {
@@ -271,8 +271,8 @@ export default function App() {
 
 ```vue
 <script setup lang="ts">
-import { FeedbackForm } from "@singnet/feedback-form/vue";
-import "@singnet/feedback-form/styles.css";
+import { FeedbackForm } from "snet-feedback-form/vue";
+import "snet-feedback-form/styles.css";
 import { createFeedbackConfig } from "./feedback-config";
 
 const config = createFeedbackConfig();
